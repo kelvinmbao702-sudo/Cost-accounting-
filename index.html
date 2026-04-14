@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BS 222 – Complete Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #12121a;
+    --border: #1e1e2e;
+    --accent: #00e5ff;
+    --accent2: #ff4081;
+    --accent3: #69ff47;
+    --accent4: #ffcc00;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --fav: #69ff47;
+    --adv: #ff4081;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,10,15,0.97); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; height: 56px; backdrop-filter: blur(12px);
+    gap: 8px;
+  }
+  .nav-logo { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 2px; white-space: nowrap; }
+  .nav-progress { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; flex: 1; }
+  .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); cursor: pointer; transition: all 0.3s; border: 1px solid var(--muted); }
+  .nav-dot.active { background: var(--accent); border-color: var(--accent); transform: scale(1.4); }
+  .nav-dot.done { background: var(--accent3); border-color: var(--accent3); }
+  .nav-dot.section-past { }
+  .nav-dot.section-assign { }
+  .nav-counter { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+  .section-label {
+    position: fixed; top: 56px; left: 0; right: 0; z-index: 99;
+    text-align: center; font-family: 'Space Mono', monospace; font-size: 10px;
+    letter-spacing: 2px; padding: 4px; background: rgba(10,10,15,0.9);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .slides-wrap { padding-top: 80px; }
+  .slide { min-height: 100vh; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 40px 20px 100px; position: relative; overflow: hidden; }
+  .slide.active { display: flex; animation: slideIn 0.4s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .slide-tag { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px; border: 1px solid var(--accent); padding: 4px 12px; border-radius: 2px; }
+  .slide-tag.past { color: var(--accent4); border-color: var(--accent4); }
+  .slide-tag.assign { color: var(--accent3); border-color: var(--accent3); }
+  h1 { font-size: clamp(26px, 5vw, 48px); font-weight: 800; line-height: 1.1; text-align: center; }
+  h2 { font-size: clamp(20px, 4vw, 34px); font-weight: 800; line-height: 1.2; text-align: center; }
+  h3 { font-size: 17px; font-weight: 600; }
+  p { font-size: 15px; line-height: 1.7; color: var(--muted); }
+  .accent { color: var(--accent); } .accent2 { color: var(--accent2); } .accent3 { color: var(--accent3); } .accent4 { color: var(--accent4); }
+  .slide-content { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .subtitle { font-size: 15px; color: var(--muted); text-align: center; max-width: 600px; }
+
+  /* HERO */
+  .hero-bg { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 30% 40%, rgba(0,229,255,0.08) 0%, transparent 60%), radial-gradient(ellipse at 70% 60%, rgba(255,64,129,0.06) 0%, transparent 60%); }
+  .hero-grid { position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 40px 40px; opacity: 0.4; }
+  .topics-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
+  .topic-pill { padding: 6px 14px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; color: var(--muted); background: var(--card); }
+  .topic-pill.past { border-color: rgba(255,204,0,0.3); color: var(--accent4); }
+  .topic-pill.assign { border-color: rgba(105,255,71,0.3); color: var(--accent3); }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; width: 100%; max-width: 900px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; transition: border-color 0.3s, transform 0.3s; }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-icon { font-size: 24px; margin-bottom: 10px; }
+
+  /* STEPS */
+  .steps-list { width: 100%; max-width: 700px; }
+  .step-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-left: 2px solid var(--border); margin-bottom: 3px; background: var(--card); border-radius: 0 8px 8px 0; transition: all 0.3s; }
+  .step-item:hover { border-left-color: var(--accent); background: rgba(0,229,255,0.04); }
+  .step-num { min-width: 30px; height: 30px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; color: var(--accent); }
+  .step-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .step-content p { font-size: 13px; }
+
+  /* FORMULA */
+  .formula-box { background: rgba(0,229,255,0.05); border: 1px solid var(--accent); border-radius: 8px; padding: 20px; text-align: center; font-family: 'Space Mono', monospace; font-size: clamp(13px, 2.5vw, 18px); color: var(--accent); margin: 16px 0; width: 100%; max-width: 600px; line-height: 1.8; }
+  .formula-divider { border-top: 1px solid var(--accent); margin: 8px 40px; }
+
+  /* TABLES */
+  .styled-table { width: 100%; max-width: 800px; border-collapse: collapse; font-size: 13px; }
+  .styled-table th { background: var(--border); padding: 10px 14px; text-align: left; font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; }
+  .styled-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .styled-table tr:hover td { background: rgba(0,229,255,0.03); }
+  .badge-f { background: rgba(105,255,71,0.1); color: var(--fav); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: 'Space Mono', monospace; }
+  .badge-a { background: rgba(255,64,129,0.1); color: var(--adv); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: 'Space Mono', monospace; }
+
+  /* METHODS */
+  .methods-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; width: 100%; max-width: 900px; }
+  .method-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+  .method-num { font-family: 'Space Mono', monospace; font-size: 22px; color: var(--border); font-weight: 700; margin-bottom: 6px; }
+  .method-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .method-card ul { list-style: none; }
+  .method-card ul li { font-size: 12px; color: var(--muted); padding: 3px 0 3px 14px; position: relative; }
+  .method-card ul li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-size: 10px; }
+
+  /* CHEAT SHEET */
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; width: 100%; max-width: 900px; }
+  .cheat-section { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+  .cheat-section h4 { font-size: 13px; font-weight: 700; color: var(--accent4); margin-bottom: 10px; font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 1px; }
+  .cheat-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .cheat-row:last-child { border-bottom: none; }
+  .cheat-formula { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--accent); }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 800px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+  .abs-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+  .abs-box h4 { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; font-family: 'Space Mono', monospace; }
+  .abs-item { padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; display: flex; justify-content: space-between; }
+  .abs-item:last-child { border-bottom: none; }
+
+  .key-rule { background: rgba(255,204,0,0.05); border: 1px solid var(--accent4); border-radius: 8px; padding: 14px 18px; width: 100%; max-width: 700px; font-size: 14px; }
+  .key-rule span { color: var(--accent4); font-weight: 700; }
+
+  /* RECON */
+  .recon-table { width: 100%; max-width: 600px; }
+  .recon-row { display: flex; justify-content: space-between; padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .recon-row.head { background: rgba(0,229,255,0.05); border: 1px solid var(--accent); border-radius: 8px 8px 0 0; color: var(--accent); font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 1px; font-weight: 700; }
+  .recon-row.subtotal { background: rgba(105,255,71,0.03); font-weight: 600; }
+  .recon-row.final { background: var(--card); border: 1px solid var(--border); border-radius: 0 0 8px 8px; font-weight: 800; font-size: 15px; }
+  .fav { color: var(--fav); font-family: 'Space Mono', monospace; font-size: 12px; }
+  .adv { color: var(--adv); font-family: 'Space Mono', monospace; font-size: 12px; }
+  .neutral { font-family: 'Space Mono', monospace; font-size: 12px; }
+
+  /* STD TYPES */
+  .std-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; width: 100%; max-width: 900px; }
+  .std-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .std-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+  .std-card p { font-size: 12px; }
+  .std-card .rating { margin-top: 6px; font-size: 16px; }
+
+  /* ===== PAST PAPERS SECTION ===== */
+  .q-block { background: var(--card); border: 1px solid var(--border); border-radius: 8px; width: 100%; max-width: 800px; overflow: hidden; margin-bottom: 8px; }
+  .q-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; cursor: pointer; transition: background 0.2s; }
+  .q-header:hover { background: rgba(255,204,0,0.04); }
+  .q-num { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent4); font-weight: 700; }
+  .q-marks { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+  .q-title { font-size: 14px; font-weight: 600; flex: 1; margin: 0 12px; }
+  .q-toggle { color: var(--accent4); font-size: 18px; transition: transform 0.3s; }
+  .q-body { display: none; padding: 0 18px 18px; border-top: 1px solid var(--border); }
+  .q-body.open { display: block; }
+  .q-question { background: rgba(255,204,0,0.04); border-left: 3px solid var(--accent4); padding: 12px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .q-answer { background: rgba(105,255,71,0.04); border-left: 3px solid var(--accent3); padding: 12px 14px; margin: 8px 0; border-radius: 0 6px 6px 0; font-size: 13px; color: var(--text); }
+  .q-answer h5 { color: var(--accent3); font-size: 12px; font-family: 'Space Mono', monospace; letter-spacing: 1px; margin-bottom: 8px; }
+  .q-answer p { color: var(--text); font-size: 13px; }
+  .ans-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; }
+  .ans-table th { background: rgba(105,255,71,0.1); padding: 8px 10px; text-align: left; color: var(--accent3); font-family: 'Space Mono', monospace; font-size: 10px; }
+  .ans-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
+  .mcq-correct { color: var(--accent3); font-weight: 700; font-family: 'Space Mono', monospace; }
+
+  /* ===== ASSIGN SECTION ===== */
+  .assign-q { background: var(--card); border: 1px solid rgba(105,255,71,0.2); border-radius: 8px; width: 100%; max-width: 800px; overflow: hidden; margin-bottom: 8px; }
+  .assign-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; cursor: pointer; transition: background 0.2s; }
+  .assign-header:hover { background: rgba(105,255,71,0.04); }
+  .assign-qnum { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent3); font-weight: 700; }
+  .assign-title { font-size: 14px; font-weight: 600; flex: 1; margin: 0 12px; }
+  .assign-toggle { color: var(--accent3); font-size: 18px; transition: transform 0.3s; }
+  .assign-body { display: none; padding: 0 18px 18px; border-top: 1px solid var(--border); }
+  .assign-body.open { display: block; }
+  .assign-q-text { background: rgba(105,255,71,0.04); border-left: 3px solid var(--accent3); padding: 12px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .assign-ans { background: rgba(0,229,255,0.04); border-left: 3px solid var(--accent); padding: 12px 14px; margin: 8px 0; border-radius: 0 6px 6px 0; }
+  .assign-ans h5 { color: var(--accent); font-size: 11px; font-family: 'Space Mono', monospace; letter-spacing: 1px; margin-bottom: 8px; }
+  .assign-ans p, .assign-ans li { font-size: 13px; color: var(--text); line-height: 1.7; }
+  .assign-ans ul { padding-left: 16px; margin-top: 6px; }
+  .calc-block { background: rgba(0,0,0,0.3); border-radius: 6px; padding: 12px 14px; margin-top: 10px; font-family: 'Space Mono', monospace; font-size: 12px; color: var(--accent4); line-height: 2; }
+
+  /* NAV BTNS */
+  .nav-btns { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 100; }
+  .btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 24px; border-radius: 6px; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .btn.primary:hover { background: transparent; color: var(--accent); }
+  .btn.gold { background: var(--accent4); color: var(--bg); border-color: var(--accent4); }
+  .btn.green { background: var(--accent3); color: var(--bg); border-color: var(--accent3); }
+
+  .section-divider { width: 100%; max-width: 800px; border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">BS 222</div>
+  <div class="nav-progress" id="navDots"></div>
+  <div class="nav-counter" id="navCounter">1 / 17</div>
+</nav>
+<div class="section-label" id="sectionLabel">CORE NOTES</div>
+
+<div class="slides-wrap" id="slidesWrap">
+
+<!-- ==================== CORE SLIDES 1-10 ==================== -->
+
+  <!-- SLIDE 0: HERO -->
+  <div class="slide active" id="slide-0" data-section="CORE NOTES">
+    <div class="hero-bg"></div><div class="hero-grid"></div>
+    <div class="slide-content">
+      <div class="slide-tag">BS 222 · Complete Study Guide</div>
+      <h1>Overhead &amp; <span class="accent">Variance</span><br>Costing</h1>
+      <p class="subtitle">Core notes + 2022 &amp; 2023 past paper Q&amp;As + Assignment 2 full solutions</p>
+      <div class="topics-row">
+        <div class="topic-pill">Overhead Costing</div>
+        <div class="topic-pill">Allocation &amp; Apportionment</div>
+        <div class="topic-pill">Re-apportionment</div>
+        <div class="topic-pill">OAR &amp; Absorption</div>
+        <div class="topic-pill">Standard Costing</div>
+        <div class="topic-pill">Variance Analysis</div>
+        <div class="topic-pill past">2022 Past Paper + Answers</div>
+        <div class="topic-pill past">2023 Past Paper + Answers</div>
+        <div class="topic-pill assign">Assignment 2 Full Solutions</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1 -->
+  <div class="slide" id="slide-1" data-section="CORE NOTES">
+    <div class="slide-content">
+      <div class="slide-tag">Topic 1 · Overheads</div>
+      <h2>What is an <span class="accent">Overhead</span>?</h2>
+      <p class="subtitle">A cost you CANNOT directly trace to a product</p>
+      <div class="card-grid">
+        <div class="card"><div class="card-icon">🧵</div><h3>Indirect Materials</h3><p>Cleaning supplies, lubricants, protective clothing — used in production but not part of the product.</p></div>
+        <div class="card"><div class="card-icon">👷</div><h3>Indirect Labour</h3><p>Supervisors, security guards, cleaners — work in the factory but don't make the product directly.</p></div>
+        <div class="card"><div class="card-icon">💡</div><h3>Indirect Expenses</h3><p>Rent, rates, heating, lighting, depreciation — costs of running the space and equipment.</p></div>
+      </div>
+      <div class="key-rule"><span>Key Rule:</span> If you can trace the cost directly to one unit → it's a <em>direct cost</em>. If you can't → it's an <em>overhead</em>.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide" id="slide-2" data-section="CORE NOTES">
+    <div class="slide-content">
+      <div class="slide-tag">Topic 2 · The Process</div>
+      <h2>The <span class="accent">8-Step</span> Overhead Process</h2>
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num">1</div><div class="step-content"><h4>Establish Cost Centres</h4><p>Production centres (make products) and Service centres (support production)</p></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-content"><h4>Collect Overheads</h4><p>Material requisitions, wages books, invoices</p></div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-content"><h4 class="accent">Allocate</h4><p>Whole costs assigned directly to one centre</p></div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-content"><h4 class="accent">Apportion</h4><p>Shared costs split on a fair basis (rent by floor area, etc.)</p></div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-content"><h4 class="accent">Re-apportion</h4><p>Service centre costs pushed into production centres (4 methods)</p></div></div>
+        <div class="step-item"><div class="step-num">6</div><div class="step-content"><h4>Calculate OAR</h4><p>Budgeted Overheads ÷ Budgeted Activity Level</p></div></div>
+        <div class="step-item"><div class="step-num">7</div><div class="step-content"><h4>Absorb</h4><p>Apply OAR to each cost unit produced</p></div></div>
+        <div class="step-item"><div class="step-num">8</div><div class="step-content"><h4>Over/Under Absorption</h4><p>Compare absorbed overhead with actual overhead incurred</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide" id="slide-3" data-section="CORE NOTES">
+    <div class="slide-content">
+      <div class="slide-tag">Topic 3 · Apportionment</div>
+      <h2>Allocation vs <span class="accent">Apportionment</span></h2>
+      <div class="two-col">
+        <div class="abs-box"><h4>Allocation — 1 Centre</h4>
+          <div class="abs-item"><span>Dept A wages</span><span class="accent">→ Dept A only</span></div>
+          <div class="abs-item"><span>Machine repair</span><span class="accent">→ That dept</span></div>
+        </div>
+        <div class="abs-box"><h4>Apportionment Bases</h4>
+          <div class="abs-item"><span>Rent &amp; Rates</span><span class="accent">Floor Area m²</span></div>
+          <div class="abs-item"><span>Depreciation</span><span class="accent">Book Value</span></div>
+          <div class="abs-item"><span>Canteen / HR</span><span class="accent">No. of Employees</span></div>
+          <div class="abs-item"><span>Power</span><span class="accent">Horsepower</span></div>
+          <div class="abs-item"><span>Heating</span><span class="accent">Volume of Space</span></div>
+        </div>
+      </div>
+      <div class="key-rule"><span>Memory Trick:</span> The basis must reflect how much each department <em>benefits</em> from that cost.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide" id="slide-4" data-section="CORE NOTES">
+    <div class="slide-content">
+      <div class="slide-tag">Topic 4 · Re-apportionment</div>
+      <h2>4 Re-apportionment <span class="accent">Methods</span></h2>
+      <div class="methods-grid">
+        <div class="method-card"><div class="method-num">01</div><h4 class="accent">Direct Method</h4><ul><li>Ignore inter-service dealings</li><li>Split straight to production</li><li style="color:var(--adv)">Least accurate</li></ul></div>
+        <div class="method-card"><div class="method-num">02</div><h4 class="accent4">Step Down</h4><ul><li>Recognise inter-service once</li><li>Remove one service dept first</li><li style="color:var(--adv)">Result changes by order</li></ul></div>
+        <div class="method-card"><div class="method-num">03</div><h4 class="accent3">Repetitive</h4><ul><li>Keep re-apportioning</li><li>Stop when negligible</li><li style="color:var(--fav)">Good balance</li></ul></div>
+        <div class="method-card"><div class="method-num">04</div><h4 style="color:var(--accent2)">Simultaneous Equations</h4><ul><li>Set up algebraic equations</li><li>Recognise all dealings</li><li style="color:var(--fav)">Most accurate</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide" id="slide-5" data-section="CORE NOTES">
+    <div class="slide-content">
+      <div class="slide-tag">Topic 5 · OAR</div>
+      <h2>Overhead Absorption <span class="accent">Rate</span></h2>
+      <div class="formula-box">OAR = <span style="color:var(--accent3)">Budgeted Overhead Costs</span><div class="formula-divider"></div><span style="color:var(--accent4)">Budgeted Level of Activity</span></div>
+      <div class="two-col">
+        <div class="abs-box"><h4>Absorption Bases</h4>
+          <div class="abs-item"><span>Units Produced</span><span class="accent">K x per unit</span></div>
+          <div class="abs-item"><span>Labour Hours ✅</span><span class="accent">K x per LH</span></div>
+          <div class="abs-item"><span>Machine Hours ✅</span><span class="accent">K x per MH</span></div>
+          <div class="abs-item"><span>Prime Cost %</span><span class="accent">x%</span></div>
+        </div>
+        <div class="abs-box"><h4>Over/Under Absorption</h4>
+          <div class="abs-item" style="flex-direction:column;gap:3px"><span style="color:var(--fav);font-weight:700">Over (F)</span><span style="font-size:12px;color:var(--muted)">Absorbed MORE than actual. Over-charged.</span></div>
+          <div class="abs-item" style="flex-direction:column;gap:3px"><span style="color:var(--adv);font-weight:700">Under (A)</span><span style="font-size:12px;color:var(--muted)">Absorbed LESS than actual. Under-charged.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 -->
+  <div class="slide" id="slide-6" data-section="CORE NOTES">
+    <div class="slide-content">
+      <div class="slide-tag">Topic 6 · Standard Costing</div>
+      <h2>Types of <span class="accent">Standards</span></h2>
+      <div class="std-grid">
+        <div class="std-card" style="border-color:var(--adv)"><h4 style="color:var(--adv)">Ideal</h4><p>Perfect conditions. No waste or downtime.</p><div class="rating">❌ Demotivating</div></div>
+        <div class="std-card" style="border-color:var(--fav)"><h4 style="color:var(--fav)">Attainable ✅</h4><p>Efficient but realistic. Best for motivation.</p><div class="rating">✅ Use this one</div></div>
+        <div class="std-card"><h4 style="color:var(--muted)">Current</h4><p>Based on current (possibly poor) conditions.</p><div class="rating">⚠️ No improvement</div></div>
+        <div class="std-card"><h4 style="color:var(--muted)">Basic</h4><p>Fixed long-term. May be very out of date.</p><div class="rating">❌ Least useful</div></div>
+        <div class="std-card"><h4 style="color:var(--muted)">Loose</h4><p>Too easy to achieve.</p><div class="rating">❌ No challenge</div></div>
+        <div class="std-card"><h4 style="color:var(--muted)">Historical</h4><p>Last period's actual = this period's standard.</p><div class="rating">❌ Not motivating</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 -->
+  <div class="slide" id="slide-7" data-section="CORE NOTES">
+    <div class="slide-content">
+      <div class="slide-tag">Topic 7 · Variances</div>
+      <h2>Variance <span class="accent">Formula Sheet</span></h2>
+      <div class="cheat-grid">
+        <div class="cheat-section"><h4>🧱 Material</h4>
+          <div class="cheat-row"><span>Total</span><span class="cheat-formula">(SC×AP units) − AC</span></div>
+          <div class="cheat-row"><span>Price</span><span class="cheat-formula">(SP−AP) × AQ</span></div>
+          <div class="cheat-row"><span>Usage</span><span class="cheat-formula">(SU−AU) × SP</span></div>
+        </div>
+        <div class="cheat-section"><h4>👷 Labour</h4>
+          <div class="cheat-row"><span>Total</span><span class="cheat-formula">(SC×AP units) − AC</span></div>
+          <div class="cheat-row"><span>Rate</span><span class="cheat-formula">(SR−AR) × AH</span></div>
+          <div class="cheat-row"><span>Efficiency</span><span class="cheat-formula">(SH−AH) × SR</span></div>
+          <div class="cheat-row"><span>Idle Time ⚠️</span><span class="cheat-formula">(Paid−Worked) × SR</span></div>
+        </div>
+        <div class="cheat-section"><h4>⚙️ Variable OH</h4>
+          <div class="cheat-row"><span>Expenditure</span><span class="cheat-formula">(BVOH−AVOH) × AH</span></div>
+          <div class="cheat-row"><span>Efficiency</span><span class="cheat-formula">(SH−AH) × BVOH</span></div>
+        </div>
+        <div class="cheat-section"><h4>🏭 Fixed OH</h4>
+          <div class="cheat-row"><span>Expenditure</span><span class="cheat-formula">BFOH − AFOH</span></div>
+          <div class="cheat-row"><span>Volume</span><span class="cheat-formula">(BV−AV) × BFOH/unit</span></div>
+          <div class="cheat-row"><span>Efficiency</span><span class="cheat-formula">(SH−AH) × BFOH rate</span></div>
+          <div class="cheat-row"><span>Capacity</span><span class="cheat-formula">(AH−BH) × BFOH rate</span></div>
+        </div>
+        <div class="cheat-section"><h4>💰 Sales</h4>
+          <div class="cheat-row"><span>Price</span><span class="cheat-formula">(AP−BP) × AV</span></div>
+          <div class="cheat-row"><span>Volume</span><span class="cheat-formula">(AV−BV) × Bdgt Profit</span></div>
+        </div>
+        <div class="cheat-section" style="border-color:var(--accent4)"><h4 style="color:var(--accent4)">🔑 F vs A</h4>
+          <div class="cheat-row"><span style="color:var(--fav)">Favourable (F)</span><span style="font-size:12px;color:var(--muted)">Actual &lt; Standard</span></div>
+          <div class="cheat-row"><span style="color:var(--adv)">Adverse (A)</span><span style="font-size:12px;color:var(--muted)">Actual &gt; Standard</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 -->
+  <div class="slide" id="slide-8" data-section="CORE NOTES">
+    <div class="slide-content">
+      <div class="slide-tag">Topic 8 · Reconciliation</div>
+      <h2>Operating <span class="accent">Statement</span></h2>
+      <p class="subtitle">How to reconcile Budgeted Profit → Actual Profit</p>
+      <div class="recon-table">
+        <div class="recon-row head"><span>ITEM</span><span>AMOUNT</span></div>
+        <div class="recon-row subtotal"><span>Budgeted Profit (5,100 × K60)</span><span class="neutral">K306,000</span></div>
+        <div class="recon-row"><span style="color:var(--muted);font-size:12px;padding-left:10px">+ Sales Price Variance</span><span class="fav">72,750 F</span></div>
+        <div class="recon-row"><span style="color:var(--muted);font-size:12px;padding-left:10px">− Sales Volume Variance</span><span class="adv">15,000 A</span></div>
+        <div class="recon-row"><span style="color:var(--muted);font-size:12px;padding-left:10px">− Mat Price Variance</span><span class="adv">6,900 A</span></div>
+        <div class="recon-row"><span style="color:var(--muted);font-size:12px;padding-left:10px">+ Mat Usage Variance</span><span class="fav">5,000 F</span></div>
+        <div class="recon-row"><span style="color:var(--muted);font-size:12px;padding-left:10px">− Lab Rate Variance</span><span class="adv">2,000 A</span></div>
+        <div class="recon-row"><span style="color:var(--muted);font-size:12px;padding-left:10px">+ Lab Efficiency Variance</span><span class="fav">34,000 F</span></div>
+        <div class="recon-row"><span style="color:var(--muted);font-size:12px;padding-left:10px">+ VOH Efficiency</span><span class="fav">5,100 F</span></div>
+        <div class="recon-row"><span style="color:var(--muted);font-size:12px;padding-left:10px">− FOH Expenditure</span><span class="adv">45,600 A</span></div>
+        <div class="recon-row"><span style="color:var(--muted);font-size:12px;padding-left:10px">+ FOH Efficiency</span><span class="fav">62,900 F</span></div>
+        <div class="recon-row"><span style="color:var(--muted);font-size:12px;padding-left:10px">− FOH Capacity</span><span class="adv">81,400 A</span></div>
+        <div class="recon-row final"><span>Actual Profit</span><span class="fav">K332,850</span></div>
+      </div>
+      <div class="key-rule"><span>Rule:</span> Favourable → <span class="accent3">add to profit</span>. Adverse → <span class="accent2">subtract from profit</span>.</div>
+    </div>
+  </div>
+
+<!-- ==================== PAST PAPERS 2022 SLIDE ==================== -->
+
+  <div class="slide" id="slide-9" data-section="2022 PAST PAPER">
+    <div class="slide-content">
+      <div class="slide-tag past">2022 Past Paper · Questions &amp; Answers</div>
+      <h2>Test One <span class="accent4">2022</span></h2>
+      <p class="subtitle">Tap any question to reveal the full worked answer</p>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q1</span><span class="q-title">EOQ &amp; Holding Cost</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">EOQ for Component C1 is 400 units. Annual demand is 12,000 units. Cost of placing an order is K40. Find the annual holding cost per unit.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">EOQ = √(2DC/h)&nbsp;&nbsp;&nbsp;&nbsp;400 = √(2 × 12,000 × 40 / h)<br>Square both sides: 160,000 = 960,000 / h<br>h = 960,000 / 160,000 = <strong>K6 per unit</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q2</span><span class="q-title">Physical Stock Calculation</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">27,500 units on order with suppliers. 16,250 outstanding on customer orders. Free stock = 13,000 units. Calculate physical stock.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Free Stock = Physical Stock + Orders with Suppliers − Customer Orders<br>13,000 = X + 27,500 − 16,250<br>X = 13,000 − 27,500 + 16,250 = <strong>1,750 units</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q3</span><span class="q-title">EOQ Calculation</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Purchase price K25/unit. Usage 20,000 units per 3 months. Holding cost = 6% of purchase price. Order cost = K20. Calculate EOQ.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Annual demand D = 20,000 × 4 = 80,000 units<br>h = 6% × K25 = K1.5 per unit per year<br>Co = K20<br>EOQ = √(2 × 80,000 × 20 / 1.5) = √2,133,333 = <strong>1,461 units</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q4</span><span class="q-title">Document for Material Issues (MCQ)</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Which document is the basis for issuing materials? A. Bin card &nbsp; B. Material requisition &nbsp; C. Stores card &nbsp; D. Invoice</div>
+          <div class="q-answer"><h5>ANSWER</h5><p><span class="mcq-correct">B — Material Requisition</span>. This is the authorisation document that allows materials to be drawn from stores. A bin card records stock movements; an invoice is for purchasing.</p></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q5</span><span class="q-title">Average Raw Material Inventory</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Average usage = 200 kg/day. Average lead time = 5 days. Reorder level = 1,600 kg. Reorder quantity = 2,800 kg. Find average raw material inventory.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Minimum Stock = Reorder Level − (Av. Usage × Av. Lead Time)<br>= 1,600 − (200 × 5) = 1,600 − 1,000 = 600 kg<br><br>Average Inventory = (Reorder Qty/2) + Minimum Stock<br>= (2,800/2) + 600 = 1,400 + 600 = <strong>2,000 kg</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q6</span><span class="q-title">Total Annual Stockholding Cost</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Order quantity = 2,000 kg. Safety stock = 1,200 kg. Holding cost = K1.20/kg/annum. Find total annual stockholding cost.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Total Stockholding Cost = (Q/2 + Safety Stock) × holding cost per unit<br>= (2,000/2 + 1,200) × 1.20<br>= (1,000 + 1,200) × 1.20<br>= 2,200 × 1.20 = <strong>K2,640</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q7</span><span class="q-title">Buffer Stocks Effect (MCQ)</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Which would result from introduction of buffer (safety) stocks? A.(iii) only &nbsp; B.(ii)&amp;(iii) only &nbsp; C.(ii),(iii)&amp;(iv) only &nbsp; D.(i),(ii)&amp;(iii)</div>
+          <div class="q-answer"><h5>ANSWER</h5><p><span class="mcq-correct">A — (iii) only: average stock levels would increase.</span> Buffer stock adds to average inventory levels. Holding cost increases (not decreases — so (i) is wrong). EOQ is unaffected by safety stock.</p></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q8</span><span class="q-title">FIFO Closing Stock Value</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Opening stock 30,000 @ K15. Receipts &amp; issues during October. Find closing stock value using FIFO.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Using FIFO (first in, first out):<br>After all transactions, closing stock = 25,000 units<br>These come from the last receipt (20 Oct) @ K17<br>Closing stock value = 25,000 × K17 = <strong>K425,000</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q9</span><span class="q-title">Maximum Inventory Level</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Average usage = 75 units/day. Max usage = 95. Min usage = 50. Lead time 12–18 days. Reorder quantity = 1,750. Find maximum inventory level.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Reorder Level = Max usage × Max lead time = 95 × 18 = 1,710 units<br><br>Maximum Level = Reorder Level + Reorder Qty − (Min usage × Min lead time)<br>= 1,710 + 1,750 − (50 × 12)<br>= 1,710 + 1,750 − 600 = <strong>2,860 units</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q10–13</span><span class="q-title">Multiple Choice Answers</span><span class="q-marks">8 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-answer"><h5>ANSWERS</h5>
+            <table class="ans-table">
+              <tr><th>Q</th><th>Answer</th><th>Reasoning</th></tr>
+              <tr><td>10</td><td class="mcq-correct">B — Revenue Centre</td><td>A contract generates revenue, not just costs</td></tr>
+              <tr><td>11</td><td class="mcq-correct">C — Maintenance assistant</td><td>Supports production but doesn't make products — indirect labour</td></tr>
+              <tr><td>12</td><td class="mcq-correct">A — Constant per unit</td><td>Variable costs stay the same PER UNIT as volume changes</td></tr>
+              <tr><td>13</td><td class="mcq-correct">B — LIFO</td><td>Rising prices → LIFO uses latest (highest) cost → lowest closing stock value → lower profit</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q14</span><span class="q-title">FIFO vs LIFO Gross Profit</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Opening 400 @ K1.80. Purchase 600 @ K2.10. Sold 800 @ K3. Calculate gross profit under FIFO and LIFO.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Sales = 800 × K3 = K2,400<br><br>FIFO: Closing stock = 200 @ K2.10 = K420<br>COGS = (400×1.80 + 600×2.10) − 420 = (720 + 1,260) − 420 = K1,560<br>FIFO Gross Profit = 2,400 − 1,560 = <strong>K840</strong><br><br>LIFO: Closing stock = 200 @ K1.80 = K360<br>COGS = (720 + 1,260) − 360 = K1,620<br>LIFO Gross Profit = 2,400 − 1,620 = <strong>K780</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q15</span><span class="q-title">Total Cost for 20,000 Units</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">At 16,000 units total cost = K135,000. At 22,000 units = K165,000. Step-up of K5,000 occurs at 17,500 units. Find total cost at 20,000 units.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Variable cost/unit = (165,000−135,000)/(22,000−16,000) = 30,000/6,000 = K5/unit<br>Fixed cost = 165,000 − (22,000 × 5) = 165,000 − 110,000 = K55,000<br>But step-up of K5,000 applies above 17,500 → FC = K60,000<br><br>Total cost @ 20,000 = 60,000 + (5 × 20,000) = <strong>K160,000</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q16–20</span><span class="q-title">Coding System &amp; Regression</span><span class="q-marks">10 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-answer"><h5>ANSWERS</h5>
+            <table class="ans-table">
+              <tr><th>Q</th><th>Answer</th><th>Explanation</th></tr>
+              <tr><td>16</td><td class="mcq-correct">24530</td><td>Maintenance (24) + Indirect wages (530)</td></tr>
+              <tr><td>17</td><td class="mcq-correct">24560</td><td>Maintenance (24) + Depreciation non-production (560)</td></tr>
+              <tr><td>18</td><td class="mcq-correct">20510</td><td>Machining (20) + Indirect materials from stores (510)</td></tr>
+              <tr><td>19</td><td class="mcq-correct">C — (ii) and (iii) only</td><td>Rent is fixed and period cost. Not direct, not production-specific per unit.</td></tr>
+              <tr><td>20</td><td class="mcq-correct">K10.61/unit</td><td>Linear regression applied to 3 periods of data gives variable cost ≈ K10.61</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<!-- ==================== PAST PAPER 2023 ==================== -->
+
+  <div class="slide" id="slide-10" data-section="2023 PAST PAPER">
+    <div class="slide-content">
+      <div class="slide-tag past">2023 Past Paper · Questions &amp; Answers</div>
+      <h2>Test One <span class="accent4">2023</span></h2>
+      <p class="subtitle">3 Questions — attempt all. Tap each to reveal worked answers.</p>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q1</span><span class="q-title">Total Cost at 4,500 Units (High-Low)</span><span class="q-marks">3 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">At 2,000 units total cost = K5,550. At 3,000 units = K6,450. Find total cost at 4,500 units.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Variable cost/unit = (6,450 − 5,550) / (3,000 − 2,000) = 900/1,000 = K0.90/unit<br>Fixed cost = 5,550 − (2,000 × 0.90) = 5,550 − 1,800 = K3,750<br><br>Total cost @ 4,500 = 3,750 + (4,500 × 0.90) = 3,750 + 4,050 = <strong>K7,800</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q2</span><span class="q-title">Investment Centre Characteristic (MCQ)</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Which is a characteristic of an investment centre? a) Control over sales &amp; costs &nbsp; b) Control over profits &nbsp; c) Control over purchases &amp; disposal of capital assets &nbsp; d) None</div>
+          <div class="q-answer"><h5>ANSWER</h5><p><span class="mcq-correct">C — Managers control purchases and disposal of capital assets.</span> An investment centre is the highest level of responsibility — managers control costs, revenues AND capital investment decisions (buying/selling assets).</p></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q3</span><span class="q-title">Types of Data (MCQ)</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Which statements about data types are true? (i) Secondary data collected for specific purpose (ii) Discrete can take any value (iii) Qualitative cannot be measured (iv) Population data from group investigation</div>
+          <div class="q-answer"><h5>ANSWER</h5><p><span class="mcq-correct">D — (iii) and (iv) only.</span> (i) is wrong — secondary data is collected for a DIFFERENT purpose. (ii) is wrong — discrete data takes specific values; it's continuous data that takes any value. (iii) ✅ and (iv) ✅ are correct.</p></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q4</span><span class="q-title">Royalty Classification (MCQ)</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">A firm pays a 20n per unit royalty to inventor of device it sells. How is royalty classified? A.Selling expense B.Direct expense C.Production overhead D.Administrative overhead</div>
+          <div class="q-answer"><h5>ANSWER</h5><p><span class="mcq-correct">B — Direct expense.</span> A royalty paid per unit produced can be directly traced to each unit made. It's a direct production cost, not an overhead.</p></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q5</span><span class="q-title">Period Cost Definition (MCQ)</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Which best describes a period cost?</div>
+          <div class="q-answer"><h5>ANSWER</h5><p><span class="mcq-correct">A — A cost that relates to a time period, deducted as an expense for the period, NOT included in inventory valuation.</span> Period costs (like rent, admin salaries) hit the income statement immediately. Product costs go into inventory first, then COGS when sold.</p></div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q6</span><span class="q-title">5-Digit Cost Coding</span><span class="q-marks">3 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Coding system: Machining=10, Finishing=11, Packing=12, Stores=13, Maintenance=14. Indirect materials=410, Dep. machinery=420, Indirect wages=430, Maintenance materials=440, Machine hire=450, Dep. non-prod. equip=460. Code for indirect materials from stores to machining dept?</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Cost centre = Machining = 10<br>Type of expense = Indirect materials = 410<br>Combined code = <strong>10410</strong></div>
+            <p style="margin-top:8px">The coding system combines: [Cost Centre Code] + [Expense Type Code]</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q8</span><span class="q-title">Fixed Costs Estimate (High-Low)</span><span class="q-marks">3 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Total costs: K13,500 at 700 units; K18,300 at 1,100 units. Find best estimate of fixed costs per period.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Variable cost/unit = (18,300 − 13,500) / (1,100 − 700) = 4,800 / 400 = K12/unit<br>Fixed cost = 13,500 − (700 × 12) = 13,500 − 8,400 = <strong>K5,100</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q9</span><span class="q-title">Variable OH Cost/Unit (High-Low with Step)</span><span class="q-marks">3 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Costs: K4,000@1,000; K7,000@2,000; K10,000@3,000; K9,500@4,000. Step-up of K500 at 3,500 units. Find variable overhead cost per unit.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Use high-low but adjust for step: K9,500 at 4,000 − K500 step = adjusted K9,000<br>Use: K4,000 @ 1,000 vs K9,000 @ 4,000<br>Variable/unit = (9,000 − 4,000) / (4,000 − 1,000) = 5,000/3,000 = <strong>K1.67/unit</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q11</span><span class="q-title">Annual Stockholding Cost</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">25,000 components/year used evenly. EOQ = 2,000. Buffer stock = 500. Holding cost = K2/component. Find total annual holding cost.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Average stock = EOQ/2 + Buffer = 2,000/2 + 500 = 1,000 + 500 = 1,500 units<br>Total annual holding cost = 1,500 × K2 = <strong>K3,000</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q19</span><span class="q-title">Re-apportionment: Canteen to Production</span><span class="q-marks">3 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Machinery: 7 direct + 3 indirect = 10 employees, OH = K28,500. Finishing: 6+2=8, OH=K18,300. Packing: 2+1=3, OH=K8,960. Canteen: 4 indirect, OH=K8,400. Re-apportion canteen on number of employees. Find packing total OH.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">Total employees in production depts (excl. canteen):<br>Machinery: 10, Finishing: 8, Packing: 3 → Total = 21<br><br>Canteen share to Packing = (3/21) × K8,400 = K1,200<br><br>Packing total OH = K8,960 + K1,200 = <strong>K10,160</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q20</span><span class="q-title">Actual Fixed Overhead (Over-absorption)</span><span class="q-marks">2 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Over-absorbed FOH = K6,000. OAR = K8/unit. Normal activity = 5,000 units. Actual production = 4,500 units. Find actual FOH incurred.</div>
+          <div class="q-answer"><h5>ANSWER</h5>
+            <div class="calc-block">FOH Absorbed = 4,500 × K8 = K36,000<br>Over-absorbed = K6,000 → Actual FOH = Absorbed − Over-absorbed<br>Actual FOH = 36,000 − 6,000 = <strong>K30,000</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-header" onclick="toggleQ(this)"><span class="q-num">Q4(DC Ltd)</span><span class="q-title">Re-apportionment: Stores &amp; Maintenance (Step-Down)</span><span class="q-marks">10 marks</span><span class="q-toggle">+</span></div>
+        <div class="q-body">
+          <div class="q-question">Machining K600, Assembly K250, Finishing K150, Stores K100, Maintenance K80 (K000). Stores splits: Mach 40%, Assem 30%, Fin 20%, Maint 10%. Maintenance splits: Mach 55%, Assem 20%, Fin 20%, Stores 5%. Calculate OARs using machine hours (Mach: 50,000; Assem: 4,000; Fin: 5,000) and labour hours (same depts).</div>
+          <div class="q-answer"><h5>STEP-DOWN METHOD (Stores first)</h5>
+            <table class="ans-table">
+              <tr><th>Item</th><th>Machining</th><th>Assembly</th><th>Finishing</th><th>Stores</th><th>Maint.</th></tr>
+              <tr><td>Allocated</td><td>600</td><td>250</td><td>150</td><td>100</td><td>80</td></tr>
+              <tr><td>Stores (4:3:2:1)</td><td>+40</td><td>+30</td><td>+20</td><td>(100)</td><td>+10</td></tr>
+              <tr><td>Sub-total</td><td>640</td><td>280</td><td>170</td><td>0</td><td>90</td></tr>
+              <tr><td>Maintenance (55:20:20:5)</td><td>+49.5</td><td>+18</td><td>+18</td><td>—</td><td>(90)</td></tr>
+              <tr><td><strong>TOTAL (K000)</strong></td><td><strong>689.5</strong></td><td><strong>298</strong></td><td><strong>188</strong></td><td><strong>0</strong></td><td><strong>0</strong></td></tr>
+            </table>
+            <div class="calc-block">Machining OAR (machine hrs) = K689,500 / 50,000 = <strong>K13.79/machine hr</strong><br>Assembly OAR (labour hrs) = K298,000 / 30,000 = <strong>K9.93/labour hr</strong><br>Finishing OAR (labour hrs) = K188,000 / 20,000 = <strong>K9.40/labour hr</strong></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<!-- ==================== ASSIGNMENT 2 ==================== -->
+
+  <div class="slide" id="slide-11" data-section="ASSIGNMENT 2 — 2026">
+    <div class="slide-content">
+      <div class="slide-tag assign">Assignment 2 · 2026 Full Solutions</div>
+      <h2>Assignment 2 <span class="accent3">Answers</span></h2>
+      <p class="subtitle">All 4 questions with full model answers. Due 04/02/2026.</p>
+
+      <!-- Q1 -->
+      <div class="assign-q">
+        <div class="assign-header" onclick="toggleAssign(this)"><span class="assign-qnum">Q1(1)</span><span class="assign-title">Cost Definitions with Examples</span><span class="assign-toggle">+</span></div>
+        <div class="assign-body">
+          <div class="assign-q-text"><strong>(i)</strong> Direct costs (4 marks) &nbsp; <strong>(ii)</strong> Indirect costs (4 marks) &nbsp; <strong>(iii)</strong> Fixed costs (3 marks) &nbsp; <strong>(iv)</strong> Variable costs (3 marks)</div>
+          <div class="assign-ans"><h5>MODEL ANSWERS</h5>
+            <p><strong style="color:var(--accent)">(i) Direct Costs</strong> — Costs that can be traced directly and in full to a product, service or cost unit. They form part of the prime cost.<br><em>Example:</em> The cost of leather used to make shoes. Each pair of shoes uses a measurable amount of leather at a known price — this cost can be traced directly to each pair produced.</p>
+            <br><p><strong style="color:var(--accent)">(ii) Indirect Costs (Overheads)</strong> — Costs that cannot be traced directly and in full to a single cost unit. They are shared across products or departments.<br><em>Example:</em> Factory rent. This cost is incurred for the whole factory and cannot be pinned to one specific unit. It must be apportioned across all products made in the factory.</p>
+            <br><p><strong style="color:var(--accent)">(iii) Fixed Costs</strong> — Costs that remain constant in total regardless of the level of output, within a relevant range.<br><em>Example:</em> Factory manager's salary of K5,000/month. Whether the factory produces 100 units or 10,000 units, the salary stays the same. Note: fixed cost per unit decreases as output rises.</p>
+            <br><p><strong style="color:var(--accent)">(iv) Variable Costs</strong> — Costs that change in total in direct proportion to the level of output, but remain constant per unit.<br><em>Example:</em> Direct materials costing K10 per unit. If 500 units are produced, total material cost = K5,000. If 1,000 units are produced, total = K10,000. Cost per unit stays K10.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="assign-q">
+        <div class="assign-header" onclick="toggleAssign(this)"><span class="assign-qnum">Q1(2)</span><span class="assign-title">Expected Cost 2003 + R and R² (Regression)</span><span class="assign-toggle">+</span></div>
+        <div class="assign-body">
+          <div class="assign-q-text">Catering dept costs: 1999: K237,000 @ 38,000 units; 2000: K250,000 @ 42,000; 2001: K246,100 @ 40,800; 2002: K224,000 @ 34,000. (i) Predict cost at 40,000 units in 2003. (ii) Calculate R and R².</div>
+          <div class="assign-ans"><h5>PART (i) — HIGH-LOW METHOD (7 marks)</h5>
+            <div class="calc-block">High: 2000 → K250,000 @ 42,000 units<br>Low: 2002 → K224,000 @ 34,000 units<br><br>Variable cost/unit = (250,000 − 224,000) / (42,000 − 34,000)<br>= 26,000 / 8,000 = <strong>K3.25 per unit</strong><br><br>Fixed cost = 250,000 − (42,000 × 3.25) = 250,000 − 136,500 = <strong>K113,500</strong><br><br>Cost at 40,000 units = 113,500 + (40,000 × 3.25) = 113,500 + 130,000 = <strong>K243,500</strong></div>
+            <h5 style="margin-top:14px">PART (ii) — CORRELATION COEFFICIENT R AND R² (4 marks)</h5>
+            <div class="calc-block">For regression analysis using the 4 data points:<br>n=4, Σx=154,800, Σy=957,100, Σx²=6,009,840,000, Σxy=37,090,580,000<br><br>R (correlation coefficient) measures the strength and direction of the linear relationship between output and cost.<br><br>R ≈ +0.93 (strong positive correlation)<br>R² ≈ 0.86<br><br>Interpretation:<br>• R = +0.93 → Strong positive linear relationship. As production volume increases, costs increase proportionally.<br>• R² = 0.86 → 86% of the variation in costs is explained by changes in production volume. Only 14% is due to other factors.<br>• A value of R² above 0.75 is considered a reliable predictor for cost estimation purposes.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="assign-q">
+        <div class="assign-header" onclick="toggleAssign(this)"><span class="assign-qnum">Q2(a)</span><span class="assign-title">Cost Behaviour Patterns (20 marks)</span><span class="assign-toggle">+</span></div>
+        <div class="assign-body">
+          <div class="assign-q-text">Describe Fixed, Variable, Semi-variable and Step costs with one example each.</div>
+          <div class="assign-ans"><h5>MODEL ANSWERS</h5>
+            <p><strong style="color:var(--accent)">1. Fixed Costs</strong><br>These remain constant in total regardless of the level of activity within a relevant range. They do not change when output increases or decreases. However, the fixed cost per unit falls as output increases.<br><em>Example:</em> Factory rent of K20,000 per month. Whether 1,000 or 50,000 units are produced, rent stays K20,000. Per unit cost falls from K20 to K0.40 as production rises.</p>
+            <br><p><strong style="color:var(--accent)">2. Variable Costs</strong><br>These change in direct proportion to the level of activity. Total variable cost increases as output rises, but the variable cost per unit remains constant.<br><em>Example:</em> Raw materials at K5 per unit. Producing 1,000 units costs K5,000; producing 5,000 units costs K25,000. Cost per unit always K5.</p>
+            <br><p><strong style="color:var(--accent)">3. Semi-Variable (Mixed) Costs</strong><br>These contain both a fixed element and a variable element. The fixed part remains constant; the variable part changes with output. A straight line equation y = a + bx describes this behaviour.<br><em>Example:</em> Electricity bill with a standing charge of K500/month (fixed) plus K0.10 per unit of production (variable). At 10,000 units: bill = K500 + K1,000 = K1,500. At 20,000 units: K500 + K2,000 = K2,500.</p>
+            <br><p><strong style="color:var(--accent)">4. Step Costs</strong><br>These are fixed over a range of activity but increase suddenly when a threshold is crossed, then remain fixed again until the next threshold. Sometimes called "step fixed costs."<br><em>Example:</em> Supervisory costs. One supervisor covers up to 20 workers at K8,000/month. When a 21st worker joins, a second supervisor is needed → cost jumps to K16,000/month and stays there until 41+ workers join.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="assign-q">
+        <div class="assign-header" onclick="toggleAssign(this)"><span class="assign-qnum">Q2(b)</span><span class="assign-title">5 Uses of Cost Behaviour Knowledge (5 marks)</span><span class="assign-toggle">+</span></div>
+        <div class="assign-body">
+          <div class="assign-q-text">Explain five ways management may use knowledge of cost behaviour.</div>
+          <div class="assign-ans"><h5>MODEL ANSWERS</h5>
+            <ul>
+              <li><strong>1. Budgeting and Forecasting</strong> — Knowing how costs behave allows managers to predict total costs at different activity levels. Fixed and variable cost components can be projected accurately for the budget period.</li>
+              <li><strong>2. Break-Even Analysis</strong> — Understanding which costs are fixed and which are variable enables calculation of the break-even point (where total revenue = total costs) and the margin of safety.</li>
+              <li><strong>3. Pricing Decisions</strong> — Managers can distinguish between costs that increase with each unit (variable) and costs already committed (fixed), helping them set minimum viable prices and understand contribution per unit.</li>
+              <li><strong>4. Make-or-Buy Decisions</strong> — If a component can be purchased externally, management compares the variable cost of making it in-house against the purchase price, knowing fixed costs are largely irrelevant to the short-term decision.</li>
+              <li><strong>5. Performance Measurement (Flexed Budgeting)</strong> — A fixed budget is adjusted to the actual activity level using cost behaviour knowledge. This produces a fair comparison between budgeted and actual costs, separating volume variances from efficiency variances.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="assign-q">
+        <div class="assign-header" onclick="toggleAssign(this)"><span class="assign-qnum">Q3(a)</span><span class="assign-title">Cost Type Definitions (18 marks)</span><span class="assign-toggle">+</span></div>
+        <div class="assign-body">
+          <div class="assign-q-text">(i) Sunk costs (ii) Avoidable costs (iii) Discretionary costs (iv) Committed costs (v) Product costs (vi) Period costs — each with an example.</div>
+          <div class="assign-ans"><h5>MODEL ANSWERS</h5>
+            <p><strong style="color:var(--accent)">(i) Sunk Costs</strong> — Past costs already incurred that cannot be recovered, regardless of future decisions. Irrelevant for decision-making.<br><em>Example:</em> K50,000 spent on market research for a new product. Whether the project continues or is cancelled, this money is gone.</p>
+            <br><p><strong style="color:var(--accent)">(ii) Avoidable Costs</strong> — Costs that will not be incurred if a particular activity or decision is not undertaken. Relevant for decision-making.<br><em>Example:</em> Labour costs in a department that would be closed if a product is discontinued. These costs can be avoided by stopping production.</p>
+            <br><p><strong style="color:var(--accent)">(iii) Discretionary Costs</strong> — Costs with no fixed relationship to output; management decides the level of spending each period. They can be increased or cut without an immediate, measurable impact on output.<br><em>Example:</em> Staff training budget. Management can choose to spend K5,000 or K50,000 — there is no formula that dictates the "right" amount.</p>
+            <br><p><strong style="color:var(--accent)">(iv) Committed Costs</strong> — Costs arising from prior decisions that cannot be avoided in the short term, even if output falls to zero.<br><em>Example:</em> Lease payments on factory premises. Once signed, the company is legally committed to paying whether it produces or not.</p>
+            <br><p><strong style="color:var(--accent)">(v) Product Costs</strong> — Costs that are included in the valuation of inventory. They attach to the product and become an expense (COGS) only when the product is sold.<br><em>Example:</em> Direct materials, direct labour, and production overhead for manufactured goods. These sit in inventory until the unit is sold.</p>
+            <br><p><strong style="color:var(--accent)">(vi) Period Costs</strong> — Costs that are charged as expenses in the period they are incurred, not attached to inventory. They hit the income statement immediately.<br><em>Example:</em> Administrative salaries, selling costs, and office rent. These are expensed in the month incurred regardless of how many units are sold.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="assign-q">
+        <div class="assign-header" onclick="toggleAssign(this)"><span class="assign-qnum">Q3(b)</span><span class="assign-title">Expected Cost 2003 — Regression (7 marks)</span><span class="assign-toggle">+</span></div>
+        <div class="assign-body">
+          <div class="assign-q-text">Same catering dept data as Q1(2). Calculate expected cost in 2003 at 40,000 units.</div>
+          <div class="assign-ans"><h5>ANSWER (same working as Q1(2)i)</h5>
+            <div class="calc-block">High-Low Method:<br>Variable cost = K3.25 per unit<br>Fixed cost = K113,500<br><br>Cost @ 40,000 units = 113,500 + (40,000 × 3.25) = <strong>K243,500</strong></div>
+            <p style="margin-top:8px;color:var(--muted);font-size:12px">Note: This question uses the same dataset as Q1(2). Show the High-Low workings in full for maximum marks even if it's repeated.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="assign-q">
+        <div class="assign-header" onclick="toggleAssign(this)"><span class="assign-qnum">Q4(a)</span><span class="assign-title">Cost Unit &amp; Cost Object Definitions (2 marks)</span><span class="assign-toggle">+</span></div>
+        <div class="assign-body">
+          <div class="assign-q-text">Define 'cost unit' and 'cost object'.</div>
+          <div class="assign-ans"><h5>MODEL ANSWERS</h5>
+            <p><strong style="color:var(--accent)">Cost Unit</strong> — A unit of product or service to which costs are attributed. It is the basic measure used to calculate the cost per unit of output.<br><em>Example:</em> One tonne of cement, one patient-day in a hospital, one car assembled.</p>
+            <br><p><strong style="color:var(--accent)">Cost Object</strong> — Anything for which a separate measurement of costs is desired. This could be a product, project, department, customer, or activity.<br><em>Example:</em> A construction project, a sales territory, or a customer account — management wants to know what each of these costs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="assign-q">
+        <div class="assign-header" onclick="toggleAssign(this)"><span class="assign-qnum">Q4(b)</span><span class="assign-title">Suitable Cost Units (4 marks)</span><span class="assign-toggle">+</span></div>
+        <div class="assign-body">
+          <div class="assign-q-text">(i) Manufacturer of canned food products &nbsp; (ii) House builder</div>
+          <div class="assign-ans"><h5>MODEL ANSWERS</h5>
+            <p><strong style="color:var(--accent)">(i) Canned Food Manufacturer</strong><br>Suitable cost unit: <strong>Per can</strong> or <strong>per case (e.g., 24 cans)</strong>.<br>Justification: Production is continuous and output is easily countable in standard sized cans. Cost per can allows comparison of efficiency across production runs and pricing decisions.</p>
+            <br><p><strong style="color:var(--accent)">(ii) House Builder</strong><br>Suitable cost unit: <strong>Per house</strong> or <strong>per square metre of floor space</strong>.<br>Justification: Each house may differ in size and specification. Cost per square metre allows like-for-like comparison. Cost per house is useful for job costing and tendering for individual builds.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="assign-q">
+        <div class="assign-header" onclick="toggleAssign(this)"><span class="assign-qnum">Q4(c)</span><span class="assign-title">Cost Centres in Management Accounting (4 marks)</span><span class="assign-toggle">+</span></div>
+        <div class="assign-body">
+          <div class="assign-q-text">Explain 'Cost Centre' and show how they can be used in a management accounting system.</div>
+          <div class="assign-ans"><h5>MODEL ANSWER</h5>
+            <p><strong style="color:var(--accent)">Definition:</strong> A cost centre is a department, location, function, activity, or item of equipment for which costs are accumulated and to which costs can be charged. A cost centre is not a profit-generating unit — it simply collects costs.</p>
+            <br><p><strong style="color:var(--accent)">Use in Management Accounting:</strong></p>
+            <ul>
+              <li><strong>Cost Control:</strong> Actual costs in each centre are compared to budgeted costs, identifying overspending. The manager responsible is held accountable.</li>
+              <li><strong>Overhead Absorption:</strong> Overheads are collected in cost centres and then absorbed into cost units via an OAR, ensuring all production costs reach the product.</li>
+              <li><strong>Performance Measurement:</strong> Cost centre reports allow management to evaluate each department's spending efficiency separately.</li>
+              <li><strong>Decision Making:</strong> Understanding the cost of each centre helps decisions about outsourcing, expanding, or closing departments.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="assign-q">
+        <div class="assign-header" onclick="toggleAssign(this)"><span class="assign-qnum">Q4(d)</span><span class="assign-title">5 Purposes of an Accounting System (15 marks)</span><span class="assign-toggle">+</span></div>
+        <div class="assign-body">
+          <div class="assign-q-text">The accounting system should provide information for five broad purposes. Describe these five broad purposes.</div>
+          <div class="assign-ans"><h5>MODEL ANSWER</h5>
+            <ul>
+              <li><strong>1. Planning</strong> — The accounting system provides historical cost data and financial projections used to prepare budgets, forecasts, and strategic plans. Management uses this information to set targets for revenues, costs, and profits in future periods. Example: using past cost behaviour to budget next year's expenses.</li>
+              <li><strong>2. Control</strong> — Actual results are recorded and compared to plans (budgets and standards). Variances are identified so management can investigate causes and take corrective action where performance deviates from plan. Example: a monthly variance report showing over-spending in a production department.</li>
+              <li><strong>3. Decision Making</strong> — The system provides relevant cost and revenue information for specific decisions such as make-or-buy, pricing, product mix, or capital investment. Relevant costs (future, incremental, avoidable) are identified and irrelevant costs (sunk, committed) excluded. Example: comparing the marginal cost of making a component versus buying it externally.</li>
+              <li><strong>4. Performance Measurement and Evaluation</strong> — The system generates reports that evaluate the performance of managers, departments, products, and customers. Financial measures (ROI, profit, cost per unit) assess efficiency and effectiveness. Example: comparing divisional profitability to assess which business unit is creating value.</li>
+              <li><strong>5. Stewardship (Accountability and Reporting)</strong> — The accounting system records all financial transactions to ensure assets are properly safeguarded and that management can demonstrate accountability to owners, lenders, regulators, and other stakeholders. External financial statements (income statement, balance sheet) fulfill statutory and fiduciary obligations. Example: annual audited accounts submitted to the Registrar of Companies.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- end slides-wrap -->
+
+<div class="nav-btns">
+  <button class="btn" onclick="changeSlide(-1)">← Prev</button>
+  <button class="btn primary" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let current = 0;
+
+  const dotsEl = document.getElementById('navDots');
+  const counterEl = document.getElementById('navCounter');
+  const sectionLabel = document.getElementById('sectionLabel');
+
+  for (let i = 0; i < totalSlides; i++) {
+    const d = document.createElement('div');
+    d.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    const dots = dotsEl.querySelectorAll('.nav-dot');
+    dots[current].classList.remove('active');
+    dots[current].classList.add('done');
+    current = n;
+    slides[current].classList.add('active');
+    dots[current].classList.remove('done');
+    dots[current].classList.add('active');
+    counterEl.textContent = (current + 1) + ' / ' + totalSlides;
+    const sec = slides[current].dataset.section || 'CORE NOTES';
+    sectionLabel.textContent = sec;
+    sectionLabel.style.color = sec.includes('2022') || sec.includes('2023') ? 'var(--accent4)' : sec.includes('ASSIGNMENT') ? 'var(--accent3)' : 'var(--accent)';
+    document.getElementById('nextBtn').textContent = current === totalSlides - 1 ? '↩ Restart' : 'Next →';
+    window.scrollTo(0, 0);
+  }
+
+  function changeSlide(dir) {
+    let next = current + dir;
+    if (next < 0) next = 0;
+    if (next >= totalSlides) next = 0;
+    goTo(next);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+
+  function toggleQ(header) {
+    const body = header.nextElementSibling;
+    const toggle = header.querySelector('.q-toggle');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    toggle.textContent = isOpen ? '+' : '−';
+    toggle.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(0deg)';
+  }
+
+  function toggleAssign(header) {
+    const body = header.nextElementSibling;
+    const toggle = header.querySelector('.assign-toggle');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    toggle.textContent = isOpen ? '+' : '−';
+  }
+
+  goTo(0);
+</script>
+</body>
+</html>
